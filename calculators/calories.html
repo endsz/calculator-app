@@ -1,1 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorie Calculator</title>
+</head>
+<body>
+<h1>Calorie Calculator</h1>
+<label>Weight (kg): <input type="number" id="weight"></label><br>
+<label>Height (cm): <input type="number" id="height"></label><br>
+<label>Age: <input type="number" id="age"></label><br>
+<label>Gender: 
+  <select id="gender">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+</label><br>
+<label>Activity (1-5): 
+  <select id="activity">
+    <option value="1">Sedentary</option>
+    <option value="2">Light</option>
+    <option value="3">Moderate</option>
+    <option value="4">Active</option>
+    <option value="5">Very Active</option>
+  </select>
+</label><br>
+<button onclick="calculateCalories()">Calculate</button>
+<p id="result"></p>
+<script>
+function calculateCalories() {
+  const w = parseFloat(document.getElementById('weight').value);
+  const h = parseFloat(document.getElementById('height').value);
+  const age = parseFloat(document.getElementById('age').value);
+  const gender = document.getElementById('gender').value;
+  const act = parseInt(document.getElementById('activity').value);
 
+  if(!w||!h||!age) return alert('Enter all values');
+
+  let bmr = 0;
+  if(gender==='male') bmr = 10*w + 6.25*h - 5*age + 5;
+  else bmr = 10*w + 6.25*h - 5*age - 161;
+
+  const multiplier = [1, 1.2, 1.375, 1.55, 1.725, 1.9][act];
+  const calories = bmr*multiplier;
+  document.getElementById('result').innerText = 'Calories/day: ' + Math.round(calories);
+}
+</script>
+</body>
+</html>
