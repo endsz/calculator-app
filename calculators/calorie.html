@@ -4,47 +4,93 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calorie Calculator</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .chart { display:flex; justify-content:space-between; margin-top:20px; }
+  .bar { width:18%; text-align:center; border-radius:8px; padding:10px; color:white; }
+  .surplus { background:#4cd964; }
+  .deficit { background:#ff4d4d; }
+</style>
 </head>
 <body>
 <h1>Calorie Calculator</h1>
-<label>Weight (kg): <input type="number" id="weight"></label><br>
-<label>Height (cm): <input type="number" id="height"></label><br>
-<label>Age: <input type="number" id="age"></label><br>
-<label>Gender: 
-  <select id="gender">
-    <option value="male">Male</option>
-    <option value="female">Female</option>
-  </select>
-</label><br>
-<label>Activity (1-5): 
-  <select id="activity">
-    <option value="1">Sedentary</option>
-    <option value="2">Light</option>
-    <option value="3">Moderate</option>
-    <option value="4">Active</option>
-    <option value="5">Very Active</option>
-  </select>
-</label><br>
-<button onclick="calculateCalories()">Calculate</button>
+<form id="calorieForm">
+  <label>Gender:
+    <select id="gender">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+  </label>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('weight', -1)">-</button>
+    <input type="number" id="weight" value="70" min="1"> kg
+    <button type="button" onclick="changeValue('weight', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('height', -1)">-</button>
+    <input type="number" id="height" value="175" min="1"> cm
+    <button type="button" onclick="changeValue('height', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('age', -1)">-</button>
+    <input type="number" id="age" value="25" min="1"> years
+    <button type="button" onclick="changeValue('age', 1)">+</button>
+  </div>
+  <label>Activity Level:
+    <select id="activity">
+      <option value="1.2">Sedentary</option>
+      <option value="1.375">Lightly active</option>
+      <option value="1.55">Moderately active</option>
+      <option value="1.725">Very active</option>
+      <option value="1.9">Extra active</option>
+    </select>
+  </label>
+  <button type="submit">Calculate</button>
+</form>
+
 <p id="result"></p>
+<div class="chart" id="calorieChart"></div>
+
 <script>
-function calculateCalories() {
-  const w = parseFloat(document.getElementById('weight').value);
-  const h = parseFloat(document.getElementById('height').value);
-  const age = parseFloat(document.getElementById('age').value);
-  const gender = document.getElementById('gender').value;
-  const act = parseInt(document.getElementById('activity').value);
-
-  if(!w||!h||!age) return alert('Enter all values');
-
-  let bmr = 0;
-  if(gender==='male') bmr = 10*w + 6.25*h - 5*age + 5;
-  else bmr = 10*w + 6.25*h - 5*age - 161;
-
-  const multiplier = [1, 1.2, 1.375, 1.55, 1.725, 1.9][act];
-  const calories = bmr*multiplier;
-  document.getElementById('result').innerText = 'Calories/day: ' + Math.round(calories);
+function changeValue(id, delta){
+  const el=document.getElementById(id);
+  el.value=Math.max(parseInt(el.value)+delta,1);
 }
+
+document.getElementById('calorieForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const g=document.getElementById('gender').value;
+  const w=parseFloat(document.getElementById('weight').value);
+  const h=parseFloat(document.getElementById('height').value);
+  const age=parseFloat(document.getElementById('age').value);
+  const activity=parseFloat(document.getElementById('activity').value);
+  
+  // BMR
+  let bmr=g==='male'? 10*w+6.25*h-5*age+5 : 10*w+6.25*h-5*age-161;
+  let tdee=bmr*activity;
+
+  document.getElementById('result').innerText=`Maintenance Calories: ${Math.round(tdee)} kcal/day`;
+
+  // Surplus/Deficit
+  const targets=[0.25,0.5,0.75,1];
+  const chartDiv=document.getElementById('calorieChart');
+  chartDiv.innerHTML='';
+  
+  targets.forEach(t=>{
+    const calSurplus=tdee + t*7700/7;  // 7700 kcal per kg
+    const calDeficit=tdee - t*7700/7;
+    // Surplus Bar
+    const divS=document.createElement('div');
+    divS.className='bar surplus';
+    divS.innerHTML=`+${t}kg<br>${Math.round(calSurplus)} kcal`;
+    chartDiv.appendChild(divS);
+    // Deficit Bar
+    const divD=document.createElement('div');
+    divD.className='bar deficit';
+    divD.innerHTML=`-${t}kg<br>${Math.round(calDeficit)} kcal`;
+    chartDiv.appendChild(divD);
+  });
+});
 </script>
 </body>
 </html>
