@@ -1,1 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Calculator</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<h1>Macro Calculator</h1>
+<form id="macroForm">
+  <label>Calories/day: <input type="number" id="calories" required></label><br>
+  <label>Protein (%): <input type="number" id="proteinPercent" required></label><br>
+  <label>Carbs (%): <input type="number" id="carbPercent" required></label><br>
+  <label>Fat (%): <input type="number" id="fatPercent" required></label><br>
+  <button type="submit">Calculate</button>
+</form>
+<p id="result"></p>
+<canvas id="proteinGauge" width="200" height="100"></canvas>
+<canvas id="carbGauge" width="200" height="100"></canvas>
+<canvas id="fatGauge" width="200" height="100"></canvas>
 
+<script>
+const macroForm=document.getElementById('macroForm');
+macroForm.addEventListener('submit',function(e){
+  e.preventDefault();
+  const cal=parseFloat(document.getElementById('calories').value);
+  const p=parseFloat(document.getElementById('proteinPercent').value);
+  const c=parseFloat(document.getElementById('carbPercent').value);
+  const f=parseFloat(document.getElementById('fatPercent').value);
+
+  if(p+c+f!==100) return alert('Percentages must sum to 100');
+
+  const proteinCalories = cal*p/100;
+  const carbCalories = cal*c/100;
+  const fatCalories = cal*f/100;
+
+  document.getElementById('result').innerHTML=`Protein: ${proteinCalories.toFixed(0)} kcal<br>Carbs: ${carbCalories.toFixed(0)} kcal<br>Fat: ${fatCalories.toFixed(0)} kcal`;
+
+  drawMacroGauge('proteinGauge', p, '#4cd964');
+  drawMacroGauge('carbGauge', c, '#007BFF');
+  drawMacroGauge('fatGauge', f, '#ffcc00');
+});
+
+function drawMacroGauge(id, percent, color){
+  const canvas=document.getElementById(id);
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const startAngle=Math.PI;
+  const endAngle=2*Math.PI;
+  const radius=80;
+  const centerX=canvas.width/2;
+  const centerY=canvas.height;
+
+  // background gray
+  ctx.lineWidth=15;
+  ctx.beginPath();
+  ctx.strokeStyle='#ccc';
+  ctx.arc(centerX,centerY,radius,startAngle,endAngle);
+  ctx.stroke();
+
+  // colored arc
+  const angleEnd=startAngle+(endAngle-startAngle)*(percent/100);
+  ctx.beginPath();
+  ctx.strokeStyle=color;
+  ctx.arc(centerX,centerY,radius,startAngle,angleEnd);
+  ctx.stroke();
+
+  ctx.fillStyle='#000';
+  ctx.font='14px Arial';
+  ctx.textAlign='center';
+  ctx.fillText(`${percent}%`, centerX, centerY - radius - 10);
+}
+</script>
+</body>
+</html>
