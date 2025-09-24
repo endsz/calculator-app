@@ -1,1 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMR Calculator</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<h1>BMR Calculator</h1>
+<form id="bmrForm">
+  <label>Gender:
+    <select id="gender">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+  </label>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('weight', -1)">-</button>
+    <input type="number" id="weight" value="70" min="1"> kg
+    <button type="button" onclick="changeValue('weight', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('height', -1)">-</button>
+    <input type="number" id="height" value="175" min="1"> cm
+    <button type="button" onclick="changeValue('height', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('age', -1)">-</button>
+    <input type="number" id="age" value="25" min="1"> years
+    <button type="button" onclick="changeValue('age', 1)">+</button>
+  </div>
+  <button type="submit">Calculate</button>
+</form>
+<p id="result"></p>
+<canvas id="bmrGauge" width="300" height="150"></canvas>
 
+<script>
+function changeValue(id, delta){
+  const el=document.getElementById(id);
+  el.value=Math.max(parseInt(el.value)+delta,1);
+}
+
+document.getElementById('bmrForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const g=document.getElementById('gender').value;
+  const w=parseFloat(document.getElementById('weight').value);
+  const h=parseFloat(document.getElementById('height').value);
+  const age=parseFloat(document.getElementById('age').value);
+  let bmr= g==='male'? 10*w+6.25*h-5*age+5 : 10*w+6.25*h-5*age-161;
+  document.getElementById('result').innerText=`BMR: ${bmr.toFixed(0)} kcal/day`;
+  drawGauge(bmr,'bmrGauge',[
+    {max:1400,color:'#ff4d4d'},
+    {max:1800,color:'#ffcc00'},
+    {max:2200,color:'#4cd964'},
+    {max:3000,color:'#007BFF'}
+  ]);
+});
+
+function drawGauge(value,canvasId,ranges){
+  const canvas=document.getElementById(canvasId);
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const start=Math.PI,end=2*Math.PI,radius=100,cx=canvas.width/2,cy=canvas.height;
+  ctx.lineWidth=20;
+  ctx.beginPath();
+  ctx.strokeStyle='#ccc';
+  ctx.arc(cx,cy,radius,start,end);
+  ctx.stroke();
+  let angleStart=start;
+  ranges.forEach(r=>{
+    const angleEnd=start+(end-start)*(r.max/3000);
+    ctx.beginPath();
+    ctx.strokeStyle=r.color;
+    ctx.arc(cx,cy,radius,angleStart,angleEnd);
+    ctx.stroke();
+    angleStart=angleEnd;
+  });
+  const angleVal=start+(end-start)*(value/3000);
+  ctx.beginPath();
+  ctx.strokeStyle='#000';
+  ctx.lineWidth=3;
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+radius*Math.cos(angleVal),cy+radius*Math.sin(angleVal));
+  ctx.stroke();
+  ctx.fillStyle='#000';
+  ctx.font='16px Arial';
+  ctx.textAlign='center';
+  ctx.fillText(`${value.toFixed(0)} kcal`,cx,cy-radius-10);
+}
+</script>
+</body>
+</html>
