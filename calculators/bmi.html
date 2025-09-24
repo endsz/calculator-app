@@ -1,53 +1,90 @@
-const calculators = [
-  { name: 'BMI Calculator', link: 'calculators/bmi.html' },
-  { name: 'Calorie Calculator', link: 'calculators/calorie.html' },
-  { name: 'TDEE Calculator', link: 'calculators/tdee.html' }
-];
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Calculator</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<h1>BMI Calculator</h1>
+<form id="bmiForm">
+  <label>Weight (kg): <input type="number" id="weight" required></label><br>
+  <label>Height (cm): <input type="number" id="height" required></label><br>
+  <button type="submit">Calculate</button>
+</form>
+<p id="result"></p>
+<canvas id="bmiGauge" width="300" height="150"></canvas>
 
-const favoritesKey = 'favCalculators';
-let favorites = JSON.parse(localStorage.getItem(favoritesKey)) || [];
+<script>
+const form = document.getElementById('bmiForm');
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  const w = parseFloat(document.getElementById('weight').value);
+  const h = parseFloat(document.getElementById('height').value)/100;
+  if(!w||!h) return alert('Enter valid weight and height');
 
-function renderFavorites() {
-  const favList = document.getElementById('favoritesList');
-  favList.innerHTML = '';
-  favorites.forEach(calc => {
-    const li = document.createElement('li');
-    li.innerHTML = `<a href="${calc.link}">${calc.name}</a> <button onclick="toggleFavorite('${calc.name}')">★</button>`;
-    favList.appendChild(li);
-  });
-}
+  const bmi = w/(h*h);
+  let category = '';
+  if(bmi < 18.5) category='Underweight';
+  else if(bmi < 25) category='Normal';
+  else if(bmi < 30) category='Overweight';
+  else category='Obese';
 
-function renderMenu() {
-  const menuList = document.getElementById('calculatorList');
-  menuList.innerHTML = '';
-  calculators.forEach(calc => {
-    const isFav = favorites.find(f => f.name === calc.name);
-    const li = document.createElement('li');
-    li.innerHTML = `<a href="${calc.link}">${calc.name}</a> <button onclick="toggleFavorite('${calc.name}')">${isFav ? '★' : '☆'}</button>`;
-    menuList.appendChild(li);
-  });
-}
+  document.getElementById('result').innerHTML = `BMI: ${bmi.toFixed(1)}<br>Category: ${category}`;
 
-function toggleFavorite(name) {
-  const index = favorites.findIndex(f => f.name === name);
-  if(index > -1) favorites.splice(index, 1);
-  else {
-    const calc = calculators.find(c => c.name === name);
-    if(calc) favorites.push(calc);
-  }
-  localStorage.setItem(favoritesKey, JSON.stringify(favorites));
-  renderFavorites();
-  renderMenu();
-}
-
-// Menu toggle
-document.getElementById('openMenu').addEventListener('click', () => {
-  document.getElementById('menu').style.left = '0';
-});
-document.getElementById('closeMenu').addEventListener('click', () => {
-  document.getElementById('menu').style.left = '-250px';
+  drawBMIGauge(bmi);
 });
 
-// Initial render
-renderFavorites();
-renderMenu();
+function drawBMIGauge(bmi){
+  const canvas = document.getElementById('bmiGauge');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const startAngle = Math.PI;
+  const endAngle = 2*Math.PI;
+  const radius = 100;
+  const centerX = canvas.width/2;
+  const centerY = canvas.height;
+
+  // background
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  ctx.strokeStyle = '#ccc';
+  ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+  ctx.stroke();
+
+  const ranges = [
+    {max:18.5,color:'#ff4d4d'},
+    {max:25,color:'#4cd964'},
+    {max:30,color:'#ffcc00'},
+    {max:40,color:'#ff4d4d'}
+  ];
+
+  let angleStart=startAngle;
+  ranges.forEach(r=>{
+    const angleEnd = startAngle + (endAngle-startAngle)*(r.max/40);
+    ctx.beginPath();
+    ctx.strokeStyle = r.color;
+    ctx.arc(centerX, centerY, radius, angleStart, angleEnd);
+    ctx.stroke();
+    angleStart=angleEnd;
+  });
+
+  // needle
+  const bmiAngle = startAngle + (endAngle-startAngle)*(bmi/40);
+  ctx.beginPath();
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 3;
+  ctx.moveTo(centerX,centerY);
+  ctx.lineTo(centerX + radius*Math.cos(bmiAngle), centerY + radius*Math.sin(bmiAngle));
+  ctx.stroke();
+
+  ctx.fillStyle='#000';
+  ctx.font='16px Arial';
+  ctx.textAlign='center';
+  ctx.fillText(`BMI: ${bmi.toFixed(1)}`, centerX, centerY - radius - 10);
+}
+</script>
+</body>
+</html>
