@@ -1,1 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDEE Calculator</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<h1>TDEE Calculator</h1>
+<form id="tdeeForm">
+  <label>Gender:
+    <select id="gender">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+  </label>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('weight', -1)">-</button>
+    <input type="number" id="weight" value="70" min="1"> kg
+    <button type="button" onclick="changeValue('weight', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('height', -1)">-</button>
+    <input type="number" id="height" value="175" min="1"> cm
+    <button type="button" onclick="changeValue('height', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('age', -1)">-</button>
+    <input type="number" id="age" value="25" min="1"> years
+    <button type="button" onclick="changeValue('age', 1)">+</button>
+  </div>
+  <label>Activity Level:
+    <select id="activity">
+      <option value="1.2">Sedentary</option>
+      <option value="1.375">Lightly active</option>
+      <option value="1.55">Moderately active</option>
+      <option value="1.725">Very active</option>
+      <option value="1.9">Extra active</option>
+    </select>
+  </label>
+  <button type="submit">Calculate</button>
+</form>
+<p id="result"></p>
 
+<script>
+function changeValue(id, delta){
+  const el=document.getElementById(id);
+  el.value=Math.max(parseInt(el.value)+delta,1);
+}
+
+document.getElementById('tdeeForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const g=document.getElementById('gender').value;
+  const w=parseFloat(document.getElementById('weight').value);
+  const h=parseFloat(document.getElementById('height').value);
+  const age=parseFloat(document.getElementById('age').value);
+  const activity=parseFloat(document.getElementById('activity').value);
+  let bmr=g==='male'? 10*w+6.25*h-5*age+5 : 10*w+6.25*h-5*age-161;
+  const tdee=bmr*activity;
+  document.getElementById('result').innerText=`TDEE: ${tdee.toFixed(0)} kcal/day`;
+});
+</script>
+</body>
+</html>
