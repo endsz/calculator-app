@@ -9,81 +9,79 @@
 <body>
 <h1>BMI Calculator</h1>
 <form id="bmiForm">
-  <label>Weight (kg): <input type="number" id="weight" required></label><br>
-  <label>Height (cm): <input type="number" id="height" required></label><br>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('weight', -1)">-</button>
+    <input type="number" id="weight" value="70" min="1"> kg
+    <button type="button" onclick="changeValue('weight', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('height', -1)">-</button>
+    <input type="number" id="height" value="175" min="1"> cm
+    <button type="button" onclick="changeValue('height', 1)">+</button>
+  </div>
   <button type="submit">Calculate</button>
 </form>
 <p id="result"></p>
 <canvas id="bmiGauge" width="300" height="150"></canvas>
 
 <script>
-const form = document.getElementById('bmiForm');
-form.addEventListener('submit', function(e){
+function changeValue(id, delta){
+  const el = document.getElementById(id);
+  el.value = Math.max(parseInt(el.value) + delta, 1);
+}
+
+document.getElementById('bmiForm').addEventListener('submit', e=>{
   e.preventDefault();
   const w = parseFloat(document.getElementById('weight').value);
   const h = parseFloat(document.getElementById('height').value)/100;
-  if(!w||!h) return alert('Enter valid weight and height');
-
   const bmi = w/(h*h);
-  let category = '';
-  if(bmi < 18.5) category='Underweight';
-  else if(bmi < 25) category='Normal';
-  else if(bmi < 30) category='Overweight';
+  let category='';
+  if(bmi<18.5) category='Underweight';
+  else if(bmi<25) category='Normal';
+  else if(bmi<30) category='Overweight';
   else category='Obese';
-
-  document.getElementById('result').innerHTML = `BMI: ${bmi.toFixed(1)}<br>Category: ${category}`;
-
-  drawBMIGauge(bmi);
-});
-
-function drawBMIGauge(bmi){
-  const canvas = document.getElementById('bmiGauge');
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  const startAngle = Math.PI;
-  const endAngle = 2*Math.PI;
-  const radius = 100;
-  const centerX = canvas.width/2;
-  const centerY = canvas.height;
-
-  // background
-  ctx.lineWidth = 20;
-  ctx.beginPath();
-  ctx.strokeStyle = '#ccc';
-  ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-  ctx.stroke();
-
-  const ranges = [
+  document.getElementById('result').innerHTML=`BMI: ${bmi.toFixed(1)}<br>Category: ${category}`;
+  drawGauge(bmi, 'bmiGauge', [
     {max:18.5,color:'#ff4d4d'},
     {max:25,color:'#4cd964'},
     {max:30,color:'#ffcc00'},
     {max:40,color:'#ff4d4d'}
-  ];
+  ]);
+});
 
-  let angleStart=startAngle;
+function drawGauge(value, canvasId, ranges){
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const start=Math.PI, end=2*Math.PI, radius=100, cx=canvas.width/2, cy=canvas.height;
+  ctx.lineWidth=20;
+  ctx.beginPath();
+  ctx.strokeStyle='#ccc';
+  ctx.arc(cx, cy, radius, start, end);
+  ctx.stroke();
+
+  let angleStart=start;
   ranges.forEach(r=>{
-    const angleEnd = startAngle + (endAngle-startAngle)*(r.max/40);
+    const angleEnd=start+(end-start)*(r.max/40);
     ctx.beginPath();
-    ctx.strokeStyle = r.color;
-    ctx.arc(centerX, centerY, radius, angleStart, angleEnd);
+    ctx.strokeStyle=r.color;
+    ctx.arc(cx, cy, radius, angleStart, angleEnd);
     ctx.stroke();
     angleStart=angleEnd;
   });
 
-  // needle
-  const bmiAngle = startAngle + (endAngle-startAngle)*(bmi/40);
+  const angleVal=start+(end-start)*(value/40);
   ctx.beginPath();
-  ctx.strokeStyle = '#000';
-  ctx.lineWidth = 3;
-  ctx.moveTo(centerX,centerY);
-  ctx.lineTo(centerX + radius*Math.cos(bmiAngle), centerY + radius*Math.sin(bmiAngle));
+  ctx.strokeStyle='#000';
+  ctx.lineWidth=3;
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+radius*Math.cos(angleVal), cy+radius*Math.sin(angleVal));
   ctx.stroke();
 
   ctx.fillStyle='#000';
   ctx.font='16px Arial';
   ctx.textAlign='center';
-  ctx.fillText(`BMI: ${bmi.toFixed(1)}`, centerX, centerY - radius - 10);
+  ctx.fillText(`BMI: ${value.toFixed(1)}`, cx, cy-radius-10);
 }
 </script>
 </body>
