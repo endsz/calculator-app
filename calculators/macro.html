@@ -3,74 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Macro Calculator</title>
+<title>BMR Calculator</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<h1>Macro Calculator</h1>
-<form id="macroForm">
-  <label>Calories/day: <input type="number" id="calories" required></label><br>
-  <label>Protein (%): <input type="number" id="proteinPercent" required></label><br>
-  <label>Carbs (%): <input type="number" id="carbPercent" required></label><br>
-  <label>Fat (%): <input type="number" id="fatPercent" required></label><br>
+<h1>BMR Calculator</h1>
+<form id="bmrForm">
+  <label>Gender:
+    <select id="gender">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+  </label>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('weight', -1)">-</button>
+    <input type="number" id="weight" value="70" min="1"> kg
+    <button type="button" onclick="changeValue('weight', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('height', -1)">-</button>
+    <input type="number" id="height" value="175" min="1"> cm
+    <button type="button" onclick="changeValue('height', 1)">+</button>
+  </div>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('age', -1)">-</button>
+    <input type="number" id="age" value="25" min="1"> years
+    <button type="button" onclick="changeValue('age', 1)">+</button>
+  </div>
   <button type="submit">Calculate</button>
 </form>
 <p id="result"></p>
-<canvas id="proteinGauge" width="200" height="100"></canvas>
-<canvas id="carbGauge" width="200" height="100"></canvas>
-<canvas id="fatGauge" width="200" height="100"></canvas>
+<canvas id="bmrGauge" width="300" height="150"></canvas>
 
 <script>
-const macroForm=document.getElementById('macroForm');
-macroForm.addEventListener('submit',function(e){
+function changeValue(id, delta){
+  const el=document.getElementById(id);
+  el.value=Math.max(parseInt(el.value)+delta,1);
+}
+
+document.getElementById('bmrForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const cal=parseFloat(document.getElementById('calories').value);
-  const p=parseFloat(document.getElementById('proteinPercent').value);
-  const c=parseFloat(document.getElementById('carbPercent').value);
-  const f=parseFloat(document.getElementById('fatPercent').value);
-
-  if(p+c+f!==100) return alert('Percentages must sum to 100');
-
-  const proteinCalories = cal*p/100;
-  const carbCalories = cal*c/100;
-  const fatCalories = cal*f/100;
-
-  document.getElementById('result').innerHTML=`Protein: ${proteinCalories.toFixed(0)} kcal<br>Carbs: ${carbCalories.toFixed(0)} kcal<br>Fat: ${fatCalories.toFixed(0)} kcal`;
-
-  drawMacroGauge('proteinGauge', p, '#4cd964');
-  drawMacroGauge('carbGauge', c, '#007BFF');
-  drawMacroGauge('fatGauge', f, '#ffcc00');
+  const g=document.getElementById('gender').value;
+  const w=parseFloat(document.getElementById('weight').value);
+  const h=parseFloat(document.getElementById('height').value);
+  const age=parseFloat(document.getElementById('age').value);
+  let bmr= g==='male'? 10*w+6.25*h-5*age+5 : 10*w+6.25*h-5*age-161;
+  document.getElementById('result').innerText=`BMR: ${bmr.toFixed(0)} kcal/day`;
+  drawGauge(bmr,'bmrGauge',[
+    {max:1400,color:'#ff4d4d'},
+    {max:1800,color:'#ffcc00'},
+    {max:2200,color:'#4cd964'},
+    {max:3000,color:'#007BFF'}
+  ]);
 });
 
-function drawMacroGauge(id, percent, color){
-  const canvas=document.getElementById(id);
+function drawGauge(value,canvasId,ranges){
+  const canvas=document.getElementById(canvasId);
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  const startAngle=Math.PI;
-  const endAngle=2*Math.PI;
-  const radius=80;
-  const centerX=canvas.width/2;
-  const centerY=canvas.height;
-
-  // background gray
-  ctx.lineWidth=15;
+  const start=Math.PI,end=2*Math.PI,radius=100,cx=canvas.width/2,cy=canvas.height;
+  ctx.lineWidth=20;
   ctx.beginPath();
   ctx.strokeStyle='#ccc';
-  ctx.arc(centerX,centerY,radius,startAngle,endAngle);
+  ctx.arc(cx,cy,radius,start,end);
   ctx.stroke();
-
-  // colored arc
-  const angleEnd=startAngle+(endAngle-startAngle)*(percent/100);
+  let angleStart=start;
+  ranges.forEach(r=>{
+    const angleEnd=start+(end-start)*(r.max/3000);
+    ctx.beginPath();
+    ctx.strokeStyle=r.color;
+    ctx.arc(cx,cy,radius,angleStart,angleEnd);
+    ctx.stroke();
+    angleStart=angleEnd;
+  });
+  const angleVal=start+(end-start)*(value/3000);
   ctx.beginPath();
-  ctx.strokeStyle=color;
-  ctx.arc(centerX,centerY,radius,startAngle,angleEnd);
+  ctx.strokeStyle='#000';
+  ctx.lineWidth=3;
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+radius*Math.cos(angleVal),cy+radius*Math.sin(angleVal));
   ctx.stroke();
-
   ctx.fillStyle='#000';
-  ctx.font='14px Arial';
+  ctx.font='16px Arial';
   ctx.textAlign='center';
-  ctx.fillText(`${percent}%`, centerX, centerY - radius - 10);
+  ctx.fillText(`${value.toFixed(0)} kcal`,cx,cy-radius-10);
 }
 </script>
 </body>
