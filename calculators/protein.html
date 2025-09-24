@@ -1,1 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protein Calculator</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<h1>Protein Calculator</h1>
+<form id="proteinForm">
+  <div class="input-group">
+    <button type="button" onclick="changeValue('weight', -1)">-</button>
+    <input type="number" id="weight" value="70" min="1"> kg
+    <button type="button" onclick="changeValue('weight', 1)">+</button>
+  </div>
+  <label>Goal:
+    <select id="goal">
+      <option value="1.2">Maintenance</option>
+      <option value="1.6">Muscle Gain</option>
+      <option value="2.0">High Protein</option>
+    </select>
+  </label>
+  <button type="submit">Calculate</button>
+</form>
+<p id="result"></p>
 
+<script>
+function changeValue(id, delta){
+  const el=document.getElementById(id);
+  el.value=Math.max(parseInt(el.value)+delta,1);
+}
+
+document.getElementById('proteinForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const w=parseFloat(document.getElementById('weight').value);
+  const factor=parseFloat(document.getElementById('goal').value);
+  const protein=w*factor;
+  document.getElementById('result').innerText=`Recommended Protein: ${protein.toFixed(1)} g/day`;
+});
+</script>
+</body>
+</html>
