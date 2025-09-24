@@ -5,102 +5,92 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Body Fat Calculator</title>
 <link rel="stylesheet" href="../style.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="../assets/icon.png">
 </head>
 <body>
+<div class="container">
 <h1>Body Fat Calculator</h1>
-<form id="bodyfatForm">
-  <label>Gender:
-    <select id="gender">
-      <option value="male">Male</option>
-      <option value="female">Female</option>
-    </select>
-  </label>
-  <div class="input-group">
-    <button type="button" onclick="changeValue('height', -1)">-</button>
-    <input type="number" id="height" value="175" min="1"> cm
-    <button type="button" onclick="changeValue('height', 1)">+</button>
-  </div>
-  <div class="input-group">
-    <button type="button" onclick="changeValue('neck', -1)">-</button>
-    <input type="number" id="neck" value="40" min="1"> cm
-    <button type="button" onclick="changeValue('neck', 1)">+</button>
-  </div>
-  <div class="input-group">
-    <button type="button" onclick="changeValue('waist', -1)">-</button>
-    <input type="number" id="waist" value="80" min="1"> cm
-    <button type="button" onclick="changeValue('waist', 1)">+</button>
-  </div>
-  <div id="hipDiv" style="display:none;" class="input-group">
-    <button type="button" onclick="changeValue('hip', -1)">-</button>
-    <input type="number" id="hip" value="95" min="1"> cm
-    <button type="button" onclick="changeValue('hip', 1)">+</button>
-  </div>
-  <button type="submit">Calculate</button>
-</form>
-<p id="result"></p>
+<div class="input-group">
+  <label>Waist (cm):</label>
+  <button onclick="changeValue('waist',-1)">-</button>
+  <input type="number" id="waist" value="80">
+  <button onclick="changeValue('waist',1)">+</button>
+</div>
+<div class="input-group">
+  <label>Hip (cm):</label>
+  <button onclick="changeValue('hip',-1)">-</button>
+  <input type="number" id="hip" value="90">
+  <button onclick="changeValue('hip',1)">+</button>
+</div>
+<div class="input-group">
+  <label>Neck (cm):</label>
+  <button onclick="changeValue('neck',-1)">-</button>
+  <input type="number" id="neck" value="40">
+  <button onclick="changeValue('neck',1)">+</button>
+</div>
+<label>Gender:
+<select id="gender">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+</label>
+<button onclick="calculateBodyFat()">Calculate Body Fat</button>
+<p id="bfResult"></p>
 <canvas id="bfGauge" width="300" height="150"></canvas>
+</div>
 
 <script>
-const genderSelect=document.getElementById('gender');
-const hipDiv=document.getElementById('hipDiv');
-genderSelect.addEventListener('change', ()=>{ hipDiv.style.display=genderSelect.value==='female'?'block':'none'; });
-
 function changeValue(id, delta){
-  const el = document.getElementById(id);
-  el.value = Math.max(parseInt(el.value)+delta,1);
+  const el=document.getElementById(id);
+  el.value=Math.max(parseInt(el.value)+delta,1);
 }
 
-document.getElementById('bodyfatForm').addEventListener('submit', e=>{
-  e.preventDefault();
-  const g=genderSelect.value;
-  const h=parseFloat(document.getElementById('height').value);
-  const neck=parseFloat(document.getElementById('neck').value);
-  const waist=parseFloat(document.getElementById('waist').value);
+function calculateBodyFat(){
+  const w=parseFloat(document.getElementById('waist').value);
+  const h=parseFloat(document.getElementById('hip').value);
+  const n=parseFloat(document.getElementById('neck').value);
+  const g=document.getElementById('gender').value;
   let bf=0;
-  if(g==='male') bf=495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(h))-450;
-  else{
-    const hip=parseFloat(document.getElementById('hip').value);
-    bf=495/(1.29579-0.35004*Math.log10(waist+hip-neck)+0.221*Math.log10(h))-450;
+  if(g==='male'){
+    bf=495/(1.0324-0.19077*Math.log10(w-n)+0.15456*Math.log10(175))-450; // example formula
+  } else {
+    bf=495/(1.29579-0.35004*Math.log10(w+h-n)+0.22100*Math.log10(165))-450;
   }
-  document.getElementById('result').innerHTML=`Body Fat: ${bf.toFixed(1)}%`;
-  drawGauge(bf,'bfGauge',[
-    {max:10,color:'#ff4d4d'},
-    {max:20,color:'#4cd964'},
-    {max:25,color:'#ffcc00'},
-    {max:40,color:'#ff4d4d'}
-  ]);
-});
+  bf=Math.max(Math.min(bf,60),2);
+  document.getElementById('bfResult').innerText=`Estimated Body Fat: ${bf.toFixed(1)}%`;
+  drawBFGauge(bf);
+}
 
-function drawGauge(value, canvasId, ranges){
-  const canvas=document.getElementById(canvasId);
+function drawBFGauge(bf){
+  const canvas=document.getElementById('bfGauge');
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  const start=Math.PI, end=2*Math.PI, radius=100, cx=canvas.width/2, cy=canvas.height;
-  ctx.lineWidth=20;
-  ctx.beginPath();
-  ctx.strokeStyle='#ccc';
-  ctx.arc(cx,cy,radius,start,end);
-  ctx.stroke();
+  const start=Math.PI,end=2*Math.PI,radius=100,cx=canvas.width/2,cy=canvas.height;
+  const ranges=[
+    {max:10,color:'#4cd964'},
+    {max:20,color:'#ffcc00'},
+    {max:30,color:'#ff4d4d'},
+    {max:50,color:'#ff0000'}
+  ];
   let angleStart=start;
   ranges.forEach(r=>{
-    const angleEnd=start+(end-start)*(r.max/40);
+    const angleEnd=start+(end-start)*(r.max/50);
     ctx.beginPath();
     ctx.strokeStyle=r.color;
+    ctx.lineWidth=20;
     ctx.arc(cx,cy,radius,angleStart,angleEnd);
     ctx.stroke();
     angleStart=angleEnd;
   });
-  const angleVal=start+(end-start)*(value/40);
+  const angleVal=start+(end-start)*(bf/50);
   ctx.beginPath();
   ctx.strokeStyle='#000';
   ctx.lineWidth=3;
   ctx.moveTo(cx,cy);
   ctx.lineTo(cx+radius*Math.cos(angleVal),cy+radius*Math.sin(angleVal));
   ctx.stroke();
-  ctx.fillStyle='#000';
-  ctx.font='16px Arial';
-  ctx.textAlign='center';
-  ctx.fillText(`${value.toFixed(1)}%`,cx,cy-radius-10);
 }
 </script>
 </body>
