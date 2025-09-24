@@ -1,15 +1,35 @@
-body { font-family: Arial; margin:0; padding:0; background:#f9f9f9; }
-header { display:flex; align-items:center; background:#007BFF; color:white; padding:12px; }
-header button { font-size:24px; margin-right:10px; background:none; border:none; color:white; cursor:pointer; }
-.menu { position:fixed; top:0; left:-300px; width:280px; height:100%; background:#f4f4f4; transition:0.3s; padding:20px; overflow-y:auto; z-index:10; box-shadow:2px 0 5px rgba(0,0,0,0.2);}
+/* Reset & Body */
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Arial', sans-serif; background:#f4f6f8; color:#333; }
+
+/* Header */
+header { display:flex; align-items:center; background:#007BFF; color:white; padding:15px; }
+header button { font-size:24px; margin-right:15px; background:none; border:none; color:white; cursor:pointer; }
+
+/* Pull-out Menu */
+.menu { position:fixed; top:0; left:-300px; width:280px; height:100%; background:#fff; transition:0.3s; padding:20px; overflow-y:auto; z-index:10; box-shadow:2px 0 8px rgba(0,0,0,0.2); border-right:1px solid #ccc; }
 .menu ul { list-style:none; padding:0; }
-.menu li { margin:10px 0; display:flex; justify-content:space-between; }
+.menu li { margin:10px 0; display:flex; justify-content:space-between; align-items:center; }
 .menu button { background:none; border:none; font-size:16px; cursor:pointer; color:#007BFF; }
+
+/* Main */
 main { padding:20px; }
 main h2 { margin-bottom:10px; }
 main ul { list-style:none; padding:0; }
-main li { margin:10px 0; display:flex; justify-content:space-between; }
+main li { margin:10px 0; display:flex; justify-content:space-between; align-items:center; }
 main li button { background:none; border:none; font-size:16px; cursor:pointer; color:#FF8C00; }
-a { text-decoration:none; color:#007BFF; }
-a:hover { text-decoration:underline; }
+
+/* Calculator Page */
+form { background:#fff; padding:20px; margin:20px auto; border-radius:10px; box-shadow:0 4px 8px rgba(0,0,0,0.1); max-width:400px; }
+form label { display:block; margin:10px 0; }
+form input, form select { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:16px; }
+form button { margin-top:15px; width:100%; padding:12px; font-size:16px; border:none; border-radius:6px; background:#007BFF; color:white; cursor:pointer; }
+form button:hover { background:#005bb5; }
+
+/* Canvas Gauge */
 canvas { display:block; margin:20px auto; }
+
+/* Increment Buttons */
+.input-group { display:flex; align-items:center; }
+.input-group button { width:35px; height:35px; border:none; background:#007BFF; color:white; font-size:20px; cursor:pointer; border-radius:50%; margin:0 5px; }
+.input-group input { flex:1; text-align:center; font-size:16px; padding:8px; border-radius:6px; border:1px solid #ccc; }
