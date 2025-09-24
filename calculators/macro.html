@@ -3,90 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BMR Calculator</title>
+<title>Macro Calculator</title>
 <link rel="stylesheet" href="../style.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+<style>
+  #macroTable { width:100%; margin-top:15px; border-collapse:collapse;}
+  #macroTable th, #macroTable td { border:1px solid #ddd; padding:8px; text-align:center;}
+  #macroTable th { background:#007bff; color:white; border-radius:8px; }
+</style>
 </head>
 <body>
-<h1>BMR Calculator</h1>
-<form id="bmrForm">
-  <label>Gender:
-    <select id="gender">
-      <option value="male">Male</option>
-      <option value="female">Female</option>
-    </select>
-  </label>
-  <div class="input-group">
-    <button type="button" onclick="changeValue('weight', -1)">-</button>
-    <input type="number" id="weight" value="70" min="1"> kg
-    <button type="button" onclick="changeValue('weight', 1)">+</button>
-  </div>
-  <div class="input-group">
-    <button type="button" onclick="changeValue('height', -1)">-</button>
-    <input type="number" id="height" value="175" min="1"> cm
-    <button type="button" onclick="changeValue('height', 1)">+</button>
-  </div>
-  <div class="input-group">
-    <button type="button" onclick="changeValue('age', -1)">-</button>
-    <input type="number" id="age" value="25" min="1"> years
-    <button type="button" onclick="changeValue('age', 1)">+</button>
-  </div>
-  <button type="submit">Calculate</button>
-</form>
-<p id="result"></p>
-<canvas id="bmrGauge" width="300" height="150"></canvas>
+<div class="container">
+<h1>Macro Calculator</h1>
+<div class="input-group">
+<button onclick="changeValue('calories',-50)">-</button>
+<input type="number" id="calories" value="2000"> kcal
+<button onclick="changeValue('calories',50)">+</button>
+</div>
+<div class="input-group">
+<button onclick="changeValue('proteinPercent',-1)">-</button>
+<input type="number" id="proteinPercent" value="30"> % Protein
+<button onclick="changeValue('proteinPercent',1)">+</button>
+</div>
+<div class="input-group">
+<button onclick="changeValue('fatPercent',-1)">-</button>
+<input type="number" id="fatPercent" value="25"> % Fat
+<button onclick="changeValue('fatPercent',1)">+</button>
+</div>
+<button onclick="calculateMacro()">Calculate Macros</button>
+<p id="macroResult"></p>
+<table id="macroTable"></table>
+</div>
 
 <script>
 function changeValue(id, delta){
   const el=document.getElementById(id);
-  el.value=Math.max(parseInt(el.value)+delta,1);
+  el.value=Math.min(Math.max(parseInt(el.value)+delta,0), id==='calories'?Infinity:100);
 }
 
-document.getElementById('bmrForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const g=document.getElementById('gender').value;
-  const w=parseFloat(document.getElementById('weight').value);
-  const h=parseFloat(document.getElementById('height').value);
-  const age=parseFloat(document.getElementById('age').value);
-  let bmr= g==='male'? 10*w+6.25*h-5*age+5 : 10*w+6.25*h-5*age-161;
-  document.getElementById('result').innerText=`BMR: ${bmr.toFixed(0)} kcal/day`;
-  drawGauge(bmr,'bmrGauge',[
-    {max:1400,color:'#ff4d4d'},
-    {max:1800,color:'#ffcc00'},
-    {max:2200,color:'#4cd964'},
-    {max:3000,color:'#007BFF'}
-  ]);
-});
+function calculateMacro(){
+  const cal=parseInt(document.getElementById('calories').value);
+  const p=parseInt(document.getElementById('proteinPercent').value);
+  const f=parseInt(document.getElementById('fatPercent').value);
+  const c=100-p-f;
+  const protein=(cal*p/4/100).toFixed(1);
+  const fat=(cal*f/9/100).toFixed(1);
+  const carb=(cal*c/4/100).toFixed(1);
 
-function drawGauge(value,canvasId,ranges){
-  const canvas=document.getElementById(canvasId);
-  const ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  const start=Math.PI,end=2*Math.PI,radius=100,cx=canvas.width/2,cy=canvas.height;
-  ctx.lineWidth=20;
-  ctx.beginPath();
-  ctx.strokeStyle='#ccc';
-  ctx.arc(cx,cy,radius,start,end);
-  ctx.stroke();
-  let angleStart=start;
-  ranges.forEach(r=>{
-    const angleEnd=start+(end-start)*(r.max/3000);
-    ctx.beginPath();
-    ctx.strokeStyle=r.color;
-    ctx.arc(cx,cy,radius,angleStart,angleEnd);
-    ctx.stroke();
-    angleStart=angleEnd;
-  });
-  const angleVal=start+(end-start)*(value/3000);
-  ctx.beginPath();
-  ctx.strokeStyle='#000';
-  ctx.lineWidth=3;
-  ctx.moveTo(cx,cy);
-  ctx.lineTo(cx+radius*Math.cos(angleVal),cy+radius*Math.sin(angleVal));
-  ctx.stroke();
-  ctx.fillStyle='#000';
-  ctx.font='16px Arial';
-  ctx.textAlign='center';
-  ctx.fillText(`${value.toFixed(0)} kcal`,cx,cy-radius-10);
+  document.getElementById('macroResult').innerHTML=`Protein: ${protein}g | Fat: ${fat}g | Carbs: ${carb}g`;
+
+  const table=document.getElementById('macroTable');
+  table.innerHTML=`<tr><th>Macro</th><th>Grams</th><th>%</th></tr>
+  <tr><td>Protein</td><td>${protein}</td><td>${p}%</td></tr>
+  <tr><td>Fat</td><td>${fat}</td><td>${f}%</td></tr>
+  <tr><td>Carbs</td><td>${carb}</td><td>${c}%</td></tr>`;
 }
 </script>
 </body>
