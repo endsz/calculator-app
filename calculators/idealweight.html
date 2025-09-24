@@ -1,1 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ideal Weight Calculator</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<h1>Ideal Weight Calculator</h1>
+<form id="idealForm">
+  <label>Gender:
+    <select id="gender">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+  </label>
+  <div class="input-group">
+    <button type="button" onclick="changeValue('height', -1)">-</button>
+    <input type="number" id="height" value="175" min="1"> cm
+    <button type="button" onclick="changeValue('height', 1)">+</button>
+  </div>
+  <button type="submit">Calculate</button>
+</form>
+<p id="result"></p>
 
+<script>
+function changeValue(id, delta){
+  const el=document.getElementById(id);
+  el.value=Math.max(parseInt(el.value)+delta,1);
+}
+
+document.getElementById('idealForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const g=document.getElementById('gender').value;
+  const h=parseFloat(document.getElementById('height').value);
+  let ideal=0;
+  if(g==='male') ideal=50+0.91*(h-152.4);
+  else ideal=45.5+0.91*(h-152.4);
+  document.getElementById('result').innerText=`Ideal Weight: ${ideal.toFixed(1)} kg`;
+});
+</script>
+</body>
+</html>
